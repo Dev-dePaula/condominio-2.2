@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CondoManager SaaS - Gestão Inteligente</title>
+  <!-- Tailwind CSS CDN para estilização moderna e rápida -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Phosphor Icons para ícones modernos -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              900: '#14532d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-900 text-slate-100 flex h-screen overflow-hidden font-sans">
+
+  <!-- SIDEBAR DA PLATAFORMA -->
+  <aside class="w-64 bg-slate-950 border-r border-slate-800 flex flex-col justify-between hidden md:flex">
+    <div>
+      <!-- LOGO / BRANDING -->
+      <div class="p-6 flex items-center gap-3 border-b border-slate-800">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-brand-500/20">
+          <i class="ph ph-buildings"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight text-white">CondoManager</h1>
+          <span class="text-xs text-brand-500 font-semibold uppercase tracking-wider">Painel SaaS</span>
+        </div>
+      </div>
+
+      <!-- SELETOR DE CONDOMÍNIO (DEMONSTRA MULTI-TENANT) -->
+      <div class="px-4 py-4">
+        <label class="text-xs text-slate-400 font-medium px-2 block mb-1">Condomínio Selecionado</label>
+        <select class="w-full bg-slate-900 border border-slate-700 text-slate-200 text-sm rounded-lg p-2.5 focus:outline-none focus:border-brand-500">
+          <option>Residencial Altavista (120 aptos)</option>
+          <option>Condomínio Jardins (80 casas)</option>
+          <option>Edifício Horizon (45 aptos)</option>
+        </select>
+      </div>
+
+      <!-- NAVEGAÇÃO PRINCIPAL -->
+      <nav class="px-4 space-y-1 mt-2" id="main-nav">
+        <button onclick="navigate('dashboard')" class="nav-btn active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors bg-brand-600/10 text-brand-500 border border-brand-500/20">
+          <i class="ph ph-squares-four text-lg"></i> Visão Geral
+        </button>
+        <button onclick="navigate('portaria')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-colors">
+          <i class="ph ph-package text-lg"></i> Portaria & Pacotes
+        </button>
+        <button onclick="navigate('reservas')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-colors">
+          <i class="ph ph-calendar-check text-lg"></i> Reservas de Espaços
+        </button>
+        <button onclick="navigate('financeiro')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-colors">
+          <i class="ph ph-receipt text-lg"></i> Financeiro & Boletos
+        </button>
+      </nav>
+    </div>
+
+    <!-- USUÁRIO LOGADO -->
+    <div class="p-4 border-t border-slate-800 flex items-center gap-3">
+      <div class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center font-bold text-slate-300 border border-slate-700">
+        SD
+      </div>
+      <div class="overflow-hidden">
+        <p class="text-sm font-medium text-slate-200 truncate">Síndico Profissional</p>
+        <p class="text-xs text-slate-400 truncate">sindico@altavista.com</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ÁREA DE CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 flex flex-col h-full overflow-hidden bg-slate-900">
+    
+    <!-- HEADER SUPERIOR -->
+    <header class="h-16 border-b border-slate-800 bg-slate-950/50 px-6 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <h2 id="page-title" class="text-xl font-bold text-white">Visão Geral do Condomínio</h2>
+      </div>
+      <div class="flex items-center gap-3">
+        <button class="bg-slate-800 hover:bg-slate-700 text-slate-300 p-2 rounded-lg text-lg transition-colors relative">
+          <i class="ph ph-bell"></i>
+          <span class="absolute top-1 right-1 w-2 h-2 bg-brand-500 rounded-full"></span>
+        </button>
+        <button onclick="openModal()" class="bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm px-4 py-2 rounded-lg flex items-center gap-2 transition-all shadow-lg shadow-brand-600/20">
+          <i class="ph ph-plus-circle text-lg"></i> Novo Registro
+        </button>
+      </div>
+    </header>
+
+    <!-- ÁREA ROLÁVEL COM OS MÓDULOS -->
+    <div class="flex-1 overflow-y-auto p-6">
+      
+      <!-- VIEW: DASHBOARD -->
+      <section id="view-dashboard" class="space-y-6">
+        <!-- METRICAS RÁPIDAS -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="bg-slate-950 border border-slate-800 p-5 rounded-xl">
+            <div class="flex justify-between items-start text-slate-400 mb-2">
+              <span class="text-sm font-medium">Encomendas Pendentes</span>
+              <i class="ph ph-package text-2xl text-amber-400"></i>
+            </div>
+            <div class="text-2xl font-bold text-white" id="stat-encomendas">8</div>
+            <p class="text-xs text-amber-400/80 mt-1">Aguardando retirada na portaria</p>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 p-5 rounded-xl">
+            <div class="flex justify-between items-start text-slate-400 mb-2">
+              <span class="text-sm font-medium">Arrecadação Mês</span>
+              <i class="ph ph-currency-dollar text-2xl text-emerald-400"></i>
+            </div>
+            <div class="text-2xl font-bold text-white">R$ 48.500</div>
+            <p class="text-xs text-emerald-400/80 mt-1">92% da meta atingida</p>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 p-5 rounded-xl">
+            <div class="flex justify-between items-start text-slate-400 mb-2">
+              <span class="text-sm font-medium">Reservas do Fim de Semana</span>
+              <i class="ph ph-sparkle text-2xl text-brand-400"></i>
+            </div>
+            <div class="text-2xl font-bold text-white">5 Espaços</div>
+            <p class="text-xs text-slate-400 mt-1">Salão de Festas & Churrasqueiras</p>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 p-5 rounded-xl">
+            <div class="flex justify-between items-start text-slate-400 mb-2">
+              <span class="text-sm font-medium">Inadimplência</span>
+              <i class="ph ph-warning-circle text-2xl text-rose-400"></i>
+            </div>
+            <div class="text-2xl font-bold text-white">4.2%</div>
+            <p class="text-xs text-rose-400/80 mt-1">Abaixo da média da região</p>
+          </div>
+        </div>
+
+        <!-- MURAL DE AVISOS E ATIVIDADE RECENTE -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-slate-950 border border-slate-800 rounded-xl p-5">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-bold text-slate-200 flex items-center gap-2">
+                <i class="ph ph-megaphone text-brand-500 text-lg"></i> Mural de Avisos da Gestão
+              </h3>
+              <span class="text-xs text-brand-500 font-semibold cursor-pointer hover:underline">Ver Todos</span>
+            </div>
+            <div class="space-y-3">
+              <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg">
+                <div class="flex justify-between items-start">
+                  <span class="px-2 py-0.5 text-xs rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium">Manutenção Preventiva</span>
+                  <span class="text-xs text-slate-500">Hoje, 09:30</span>
+                </div>
+                <h4 class="font-semibold text-slate-200 mt-2 text-sm">Limpeza das Caixas d'Água - Bloco A e B</h4>
+                <p class="text-xs text-slate-400 mt-1">Informamos que no dia 15/08 haverá interrupção temporária do abastecimento das 08h às 12h.</p>
+              </div>
+
+              <div class="p-4 bg-slate-900/80 border border-slate-800 rounded-lg">
+                <div class="flex justify-between items-start">
+                  <span class="px-2 py-0.5 text-xs rounded bg-brand-500/10 text-brand-400 border border-brand-500/20 font-medium">Assembleia</span>
+                  <span class="text-xs text-slate-500">Ontem</span>
+                </div>
+                <h4 class="font-semibold text-slate-200 mt-2 text-sm">Ata da Assembleia Geral Ordinária Disponível</h4>
+                <p class="text-xs text-slate-400 mt-1">O documento com a aprovação das contas do último trimestre já está na aba de documentos.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ATIVIDADES DA PORTARIA -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-5">
+            <h3 class="font-bold text-slate-200 mb-4 flex items-center gap-2">
+              <i class="ph ph-clock-counter-clockwise text-brand-500 text-lg"></i> Últimos Registros
+            </h3>
+            <div class="space-y-4">
+              <div class="flex items-center gap-3 text-xs">
+                <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-300">
+                  <i class="ph ph-package"></i>
+                </div>
+                <div class="flex-1">
+                  <p class="font-medium text-slate-200">Pacote Chegou: Mercado Livre</p>
+                  <p class="text-slate-400">Apto 104 - Bloco B</p>
+                </div>
+                <span class="text-slate-500">10m atrás</span>
+              </div>
+
+              <div class="flex items-center gap-3 text-xs">
+                <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-300">
+                  <i class="ph ph-user-check"></i>
+                </div>
+                <div class="flex-1">
+                  <p class="font-medium text-slate-200">Visitante Liberado</p>
+                  <p class="text-slate-400">Apto 302 (QR Code)</p>
+                </div>
+                <span class="text-slate-500">25m atrás</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: PORTARIA & ENCOMENDAS -->
+      <section id="view-portaria" class="space-y-6 hidden">
+        <div class="flex justify-between items-center bg-slate-950 p-4 rounded-xl border border-slate-800">
+          <div class="flex items-center gap-3">
+            <i class="ph ph-magnifying-glass text-slate-400 text-xl"></i>
+            <input type="text" id="search-packages" onkeyup="filterPackages()" placeholder="Buscar por apto, morador ou código..." class="bg-transparent text-sm text-slate-200 focus:outline-none w-64 md:w-80">
+          </div>
+          <span class="text-xs text-slate-400">Notificações enviadas automaticamente por WhatsApp</span>
+        </div>
+
+        <!-- TABELA DE ENCOMENDAS -->
+        <div class="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 bg-slate-900/50 text-xs text-slate-400 uppercase tracking-wider">
+                <th class="p-4">Unidade</th>
+                <th class="p-4">Morador</th>
+                <th class="p-4">Tipo / Transportadora</th>
+                <th class="p-4">Data Chegada</th>
+                <th class="p-4">Status</th>
+                <th class="p-4 text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="package-list-tbody" class="divide-y divide-slate-800 text-sm">
+              <!-- Renderizado via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW: RESERVAS (PLACEHOLDER FUNCIONAL) -->
+      <section id="view-reservas" class="space-y-6 hidden">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-5">
+            <div class="h-32 bg-slate-800 rounded-lg mb-4 flex items-center justify-center text-slate-600">
+              <i class="ph ph-confetti text-4xl"></i>
+            </div>
+            <h3 class="font-bold text-slate-200">Salão de Festas Principal</h3>
+            <p class="text-xs text-slate-400 mt-1">Capacidade: 60 pessoas • Taxa: R$ 150</p>
+            <button class="w-full mt-4 bg-slate-800 hover:bg-slate-700 text-brand-400 text-xs font-semibold py-2 rounded-lg transition-colors">
+              Ver Calendário de Reservas
+            </button>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-5">
+            <div class="h-32 bg-slate-800 rounded-lg mb-4 flex items-center justify-center text-slate-600">
+              <i class="ph ph-fire text-4xl"></i>
+            </div>
+            <h3 class="font-bold text-slate-200">Churrasqueira Gourmet</h3>
+            <p class="text-xs text-slate-400 mt-1">Capacidade: 20 pessoas • Taxa: R$ 80</p>
+            <button class="w-full mt-4 bg-slate-800 hover:bg-slate-700 text-brand-400 text-xs font-semibold py-2 rounded-lg transition-colors">
+              Ver Calendário de Reservas
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: FINANCEIRO (PLACEHOLDER FUNCIONAL) -->
+      <section id="view-financeiro" class="space-y-6 hidden">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-6 text-center py-12">
+          <i class="ph ph-qr-code text-5xl text-brand-500 mb-3"></i>
+          <h3 class="text-lg font-bold text-white">Módulo de Emissão PIX & Boleto</h3>
+          <p class="text-sm text-slate-400 max-w-md mx-auto mt-2">
+            Integração nativa com Gateways de Pagamento para baixa automática e régua de cobrança via WhatsApp.
+          </p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODAL DE CADASTRO DE ENCOMENDA -->
+  <div id="modal-package" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center hidden z-50">
+    <div class="bg-slate-950 border border-slate-800 w-full max-w-md rounded-xl p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 class="font-bold text-white flex items-center gap-2">
+          <i class="ph ph-package text-brand-500"></i> Dar Entrada em Encomenda
+        </h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i class="ph ph-x text-xl"></i></button>
+      </div>
+
+      <form id="form-package" onsubmit="handleSavePackage(event)" class="space-y-4">
+        <div>
+          <label class="text-xs text-slate-400 font-medium block mb-1">Unidade (Apto / Bloco)</label>
+          <input type="text" id="input-unidade" required placeholder="Ex: 102 - Bloco A" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none focus:border-brand-500">
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-400 font-medium block mb-1">Nome do Morador</label>
+          <input type="text" id="input-morador" required placeholder="Ex: Carlos Eduardo" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none focus:border-brand-500">
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-400 font-medium block mb-1">Transportadora / Origem</label>
+          <input type="text" id="input-tipo" required placeholder="Ex: Amazon / Shopee / Correios" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none focus:border-brand-500">
+        </div>
+
+        <div class="pt-2 flex justify-end gap-3">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white shadow-lg shadow-brand-600/20">Registrar e Notificar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SCRIPT DE LÓGICA E INTERATIVIDADE -->
+  <script>
+    // DADOS INICIAIS EM MEMÓRIA
+    let packages = [
+      { id: 1, unidade: "104 - Bloco B", morador: "Mariana Souza", tipo: "Mercado Livre", data: "Hoje, 11:20", status: "Pendente" },
+      { id: 2, unidade: "302 - Bloco A", morador: "Roberto Alves", tipo: "Amazon Prime", data: "Hoje, 09:15", status: "Pendente" },
+      { id: 3, unidade: "501 - Bloco C", morador: "Fernanda Lima", tipo: "Correios (Sedex)", data: "Ontem", status: "Entregue" },
+    ];
+
+    // NAVEGAÇÃO ENTRE APAS
+    function navigate(viewName) {
+      document.querySelectorAll('main section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+      // Atualiza botões da sidebar
+      document.querySelectorAll('#main-nav .nav-btn').forEach(btn => {
+        btn.classList.remove('active', 'bg-brand-600/10', 'text-brand-500', 'border', 'border-brand-500/20');
+        btn.classList.add('text-slate-400');
+      });
+
+      event.currentTarget.classList.add('active', 'bg-brand-600/10', 'text-brand-500', 'border', 'border-brand-500/20');
+      event.currentTarget.classList.remove('text-slate-400');
+
+      // Título da página
+      const titles = {
+        dashboard: "Visão Geral do Condomínio",
+        portaria: "Controle de Portaria & Encomendas",
+        reservas: "Gestão de Espaços Comuns",
+        financeiro: "Financeiro & Prestação de Contas"
+      };
+      document.getElementById('page-title').innerText = titles[viewName];
+    }
+
+    // RENDERIZAR TABELA DE ENCOMENDAS
+    function renderPackages(data = packages) {
+      const tbody = document.getElementById('package-list-tbody');
+      tbody.innerHTML = '';
+
+      data.forEach(pkg => {
+        const isPendente = pkg.status === 'Pendente';
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-900/40 transition-colors';
+        tr.innerHTML = `
+          <td class="p-4 font-semibold text-white">${pkg.unidade}</td>
+          <td class="p-4 text-slate-300">${pkg.morador}</td>
+          <td class="p-4 text-slate-400">${pkg.tipo}</td>
+          <td class="p-4 text-slate-400 text-xs">${pkg.data}</td>
+          <td class="p-4">
+            <span class="px-2.5 py-1 text-xs font-semibold rounded-full ${isPendente ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'}">
+              ${pkg.status}
+            </span>
+          </td>
+          <td class="p-4 text-right">
+            ${isPendente ? `
+              <button onclick="deliverPackage(${pkg.id})" class="text-xs bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white border border-brand-500/30 px-3 py-1.5 rounded-lg transition-all">
+                Dar Baixa
+              </button>
+            ` : '<span class="text-xs text-slate-600">Finalizado</span>'}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Atualiza contador do Dashboard
+      const pendentes = packages.filter(p => p.status === 'Pendente').length;
+      document.getElementById('stat-encomendas').innerText = pendentes;
+    }
+
+    // DAR BAIXA EM ENCOMENDA
+    function deliverPackage(id) {
+      const pkg = packages.find(p => p.id === id);
+      if (pkg) {
+        pkg.status = 'Entregue';
+        renderPackages();
+      }
+    }
+
+    // FILTRO DE BUSCA
+    function filterPackages() {
+      const query = document.getElementById('search-packages').value.toLowerCase();
+      const filtered = packages.filter(p => 
+        p.unidade.toLowerCase().includes(query) ||
+        p.morador.toLowerCase().includes(query) ||
+        p.tipo.toLowerCase().includes(query)
+      );
+      renderPackages(filtered);
+    }
+
+    // CONTROLE DO MODAL
+    function openModal() { document.getElementById('modal-package').classList.remove('hidden'); }
+    function closeModal() { document.getElementById('modal-package').classList.add('hidden'); }
+
+    // ADICIONAR NOVA ENCOMENDA VIA FORMULÁRIO
+    function handleSavePackage(e) {
+      e.preventDefault();
+      const unidade = document.getElementById('input-unidade').value;
+      const morador = document.getElementById('input-morador').value;
+      const tipo = document.getElementById('input-tipo').value;
+
+      packages.unshift({
+        id: Date.now(),
+        unidade,
+        morador,
+        tipo,
+        data: "Agora",
+        status: "Pendente"
+      });
+
+      renderPackages();
+      closeModal();
+      document.getElementById('form-package').reset();
+      navigate('portaria'); // Leva para a tela de portaria para mostrar a adição
+    }
+
+    // INICIALIZAÇÃO
+    document.addEventListener('DOMContentLoaded', () => {
+      renderPackages();
+    });
+  </script>
+</body>
+</html>
